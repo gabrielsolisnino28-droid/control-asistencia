@@ -1,0 +1,3 @@
+n;dni;apellidos_nombres;cargo;area;pin;activo;exceptuado
+1;00000001;APELLIDOS NOMBRES EJEMPLO;Gerente;Direccion;0001;SI;SI
+2;00000002;APELLIDOS NOMBRES EJEMPLO 2;Asesor;Creditos;0002;SI;NO

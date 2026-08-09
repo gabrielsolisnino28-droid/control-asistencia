@@ -1,0 +1,134 @@
+============================================================
+   CONTROL DE ASISTENCIA  —  Guia rapida
+   (Version actual: SOLO REGISTRO DE ENTRADA)
+============================================================
+
+QUE ES
+------
+Un programa para que tus trabajadores marquen su ENTRADA desde
+su celular, usando el WiFi de la oficina, con su DNI y su clave.
+Todo se guarda en esta misma carpeta (carpeta "datos", archivos
+que se abren en Excel). No necesita internet ni instalar nada.
+
+
+COMO ENCENDERLO
+---------------
+1. Doble clic en  INICIAR.bat
+2. Se abre una ventana negra. NO LA CIERRES: esa ventana es el
+   programa funcionando.
+3. A los pocos segundos se abre el navegador en esta computadora.
+4. La ventana negra muestra una direccion como:
+        http://192.168.1.43:8080
+   Esa es la que los trabajadores escriben en su celular.
+
+
+COMO MARCAN LOS TRABAJADORES (desde su celular)
+-----------------------------------------------
+1. El celular debe estar conectado al MISMO WiFi de la oficina.
+2. Abren el navegador y escriben la direccion http://192.168...:8080
+3. Escriben su DNI y su clave, y tocan MARCAR ENTRADA.
+
+   Clave inicial = los ultimos 4 digitos del DNI.
+
+CONSEJO: pide a cada uno guardar esa direccion como acceso
+directo en la pantalla de inicio de su celular.
+
+
+PANEL DEL ADMINISTRADOR
+-----------------------
+En cualquier navegador de la red, entra a:
+        http://localhost:8080/admin     (en esta PC)
+   o    http://192.168.1.43:8080/admin  (desde otro equipo)
+
+Clave de administrador inicial:  1234   (cambiala, ver abajo)
+
+Desde ahi puedes:
+  - Ver las ENTRADAS de cada dia
+  - REPORTE MENSUAL: dias marcados y tardanzas de cada trabajador
+  - Exportar el reporte del mes a Excel (CSV)
+  - Exportar todo el historico
+  - Registrar entradas manuales (cuando alguien no pudo marcar)
+
+TARDANZA: se marca cuando la entrada es despues de la hora de
+jornada + la tolerancia (ver config mas abajo).
+
+
+COMO APAGARLO
+-------------
+Cierra la ventana negra. Listo.
+
+
+COMO TRASPASARLO A OTRA COMPUTADORA
+-----------------------------------
+Copia ESTA CARPETA COMPLETA a un USB y pegala en la otra PC.
+Doble clic en INICIAR.bat. Se lleva tambien todos los registros.
+
+Para EMPEZAR DE CERO (sin registros viejos):
+borra el archivo  datos\marcajes.csv  y vuelve a iniciar.
+
+
+RESPALDO (copia de seguridad)
+-----------------------------
+Esta PC es la OFICIAL. Ten una laptop lista como respaldo:
+solo la enciendes si esta PC falla.
+
+Para respaldar los datos:
+1. Doble clic en  RESPALDAR.bat
+2. Crea una copia con fecha dentro de la carpeta  respaldos\
+3. Copia esa carpeta a un USB y/o a la laptop de respaldo.
+
+Hazlo al menos una vez por semana (mejor a diario).
+
+SI ESTA PC FALLA:
+1. En la laptop de respaldo, entra a su carpeta ControlAsistencia
+2. Reemplaza su carpeta  datos  por la ultima copia que respaldaste
+3. Doble clic en INICIAR.bat  ->  sigues trabajando con los datos al dia
+
+IMPORTANTE: usa SOLO una maquina a la vez. No prendas el programa
+en la PC y en la laptop al mismo tiempo, porque cada una llevaria
+registros separados.
+
+
+CONFIGURACION (archivo  datos\config.json)
+------------------------------------------
+Abrelo con el Bloc de notas para cambiar:
+  - "razon_social"    : nombre de tu empresa
+  - "ruc"             : RUC de la empresa
+  - "pin_admin"       : la clave del panel de admin (cambia el 1234)
+  - "jornada_entrada" : hora de entrada, formato "08:30"
+  - "tolerancia_min"  : minutos de tolerancia antes de contar tardanza
+  - "puerto"          : normalmente 8080
+Guarda el archivo y reinicia el programa.
+
+
+TRABAJADORES  ->  GESTIONA DESDE EL PANEL, NO DESDE EXCEL
+---------------------------------------------------------
+IMPORTANTE: NO edites datos\trabajadores.csv en Excel. Excel BORRA
+los ceros de adelante de los DNI y las claves (01234567 -> 1234567,
+clave 0072 -> 72). Es un defecto de Excel con los CSV.
+
+En su lugar, entra al panel de administrador (/admin), seccion
+"Trabajadores". Desde ahi puedes:
+  - Agregar un trabajador (DNI, nombre, cargo, area, clave)
+  - Editar sus datos
+  - Activar / Desactivar (desactivado = no puede marcar)
+  - Marcar como exceptuado (direccion, no marca)
+El programa guarda todo correcto, con los ceros intactos.
+
+(Si de todas formas abres el CSV en Excel y se comen los ceros,
+tranquilo: el programa los repara solo al leerlos. Pero lo mejor
+es usar el panel.)
+
+
+LIMITACIONES (para que lo tengas claro)
+---------------------------------------
+- Solo funciona dentro del WiFi de la oficina.
+- Por ahora solo registra ENTRADA (no salida).
+- La computadora donde corre debe estar encendida durante el
+  horario de marcaje.
+
+PROXIMO PASO POSIBLE: marcar con codigo QR (sin teclear DNI).
+Requiere una PC o tablet con camara en la entrada. Cuando tengas
+el dispositivo, se puede agregar.
+
+============================================================

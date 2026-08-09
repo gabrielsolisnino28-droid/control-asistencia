@@ -1,0 +1,552 @@
+<title>Plan — Control de asistencia digital</title>
+
+<style>
+  /* ── Tokens ───────────────────────────────────────────────
+     Grounded in accountants' "green bar" ledger paper:
+     banded rows, ink-green rules, tabular figures.        */
+  :root {
+    --paper:      #F6F7F3;
+    --paper-2:    #FFFFFF;
+    --band:       rgba(23, 92, 74, 0.055);
+    --ink:        #17211D;
+    --ink-soft:   #4A5A54;
+    --ink-faint:  #7C8A84;
+    --rule:       rgba(23, 92, 74, 0.18);
+    --ledger:     #175C4A;
+    --ledger-lit: #1E7A62;
+    --warn:       #9A5B12;
+    --crit:       #9E3521;
+    --shadow:     0 1px 2px rgba(23,33,29,.05), 0 8px 24px -12px rgba(23,33,29,.18);
+
+    --f-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --f-body: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    --f-data: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+    --measure: 68ch;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:     #101714;
+      --paper-2:   #16201C;
+      --band:      rgba(93, 199, 170, 0.055);
+      --ink:       #E4EAE6;
+      --ink-soft:  #A3B3AC;
+      --ink-faint: #75837D;
+      --rule:      rgba(93, 199, 170, 0.20);
+      --ledger:    #63C8AB;
+      --ledger-lit:#8BDCC3;
+      --warn:      #D9A05B;
+      --crit:      #E08268;
+      --shadow:    0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:     #101714;
+    --paper-2:   #16201C;
+    --band:      rgba(93, 199, 170, 0.055);
+    --ink:       #E4EAE6;
+    --ink-soft:  #A3B3AC;
+    --ink-faint: #75837D;
+    --rule:      rgba(93, 199, 170, 0.20);
+    --ledger:    #63C8AB;
+    --ledger-lit:#8BDCC3;
+    --warn:      #D9A05B;
+    --crit:      #E08268;
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"] {
+    --paper:     #F6F7F3;
+    --paper-2:   #FFFFFF;
+    --band:      rgba(23, 92, 74, 0.055);
+    --ink:       #17211D;
+    --ink-soft:  #4A5A54;
+    --ink-faint: #7C8A84;
+    --rule:      rgba(23, 92, 74, 0.18);
+    --ledger:    #175C4A;
+    --ledger-lit:#1E7A62;
+    --warn:      #9A5B12;
+    --crit:      #9E3521;
+    --shadow:    0 1px 2px rgba(23,33,29,.05), 0 8px 24px -12px rgba(23,33,29,.18);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.1rem, 4vw, 2rem) 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.25rem;
+  }
+
+  /* ── Masthead ─────────────────────────────────────────── */
+  .mast { display: flex; flex-direction: column; gap: 1rem; }
+  .eyebrow {
+    font-family: var(--f-data);
+    font-size: .7rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ledger);
+  }
+  h1 {
+    font-family: var(--f-display);
+    font-size: clamp(2rem, 5.5vw, 2.9rem);
+    line-height: 1.12;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    font-weight: 400;
+  }
+  .standfirst { color: var(--ink-soft); font-size: 1.08rem; max-width: 58ch; }
+
+  /* ── Ficha (summary card) ─────────────────────────────── */
+  .ficha {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.4rem 1.75rem;
+  }
+  .ficha div { display: flex; flex-direction: column; gap: .3rem; }
+  .ficha dt {
+    font-family: var(--f-data);
+    font-size: .66rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .ficha dd {
+    font-family: var(--f-display);
+    font-size: 1.32rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .ficha dd small { display: block; font-family: var(--f-body); font-size: .82rem; color: var(--ink-soft); margin-top: .2rem; }
+
+  /* ── Sections ─────────────────────────────────────────── */
+  section { display: flex; flex-direction: column; gap: 1.1rem; }
+  h2 {
+    font-family: var(--f-display);
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    padding-bottom: .55rem;
+    border-bottom: 2px solid var(--rule);
+  }
+  h3 {
+    font-family: var(--f-body);
+    font-size: .93rem;
+    font-weight: 650;
+    letter-spacing: .02em;
+    color: var(--ledger);
+    margin-top: .6rem;
+  }
+  p { max-width: var(--measure); }
+  strong { font-weight: 650; }
+  a { color: var(--ledger); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--ledger); outline-offset: 3px; border-radius: 2px; }
+
+  ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .45rem; }
+  li::marker { color: var(--ink-faint); }
+
+  /* ── Ledger tables ────────────────────────────────────── */
+  .scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-2); }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { text-align: left; padding: .62rem .85rem; vertical-align: top; }
+  thead th {
+    font-family: var(--f-data);
+    font-size: .66rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom: 1.5px solid var(--rule);
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: var(--band); }
+  tbody td:first-child { font-weight: 600; }
+  td.num { font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ── Phase rail (numbers encode a real sequence) ──────── */
+  .phases { display: flex; flex-direction: column; gap: 1.5rem; }
+  .phase {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr;
+    gap: 0 1rem;
+    align-items: start;
+  }
+  .phase .n {
+    font-family: var(--f-data);
+    font-size: .72rem;
+    letter-spacing: .1em;
+    color: var(--ledger);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: .3rem 0;
+    text-align: center;
+    background: var(--paper-2);
+  }
+  .phase .body { display: flex; flex-direction: column; gap: .5rem; }
+  .phase h3 { margin: 0; font-size: 1rem; color: var(--ink); }
+  .phase .when { font-family: var(--f-data); font-size: .72rem; color: var(--ink-faint); letter-spacing: .05em; }
+  .check { list-style: none; padding: 0; }
+  .check li { position: relative; padding-left: 1.6rem; }
+  .check li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: .48em;
+    width: .78rem; height: .78rem;
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+  }
+
+  /* ── Callouts ─────────────────────────────────────────── */
+  .note {
+    border-left: 3px solid var(--ledger);
+    background: var(--band);
+    padding: .9rem 1.1rem;
+    border-radius: 0 3px 3px 0;
+    font-size: .95rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+  .note.warn { border-left-color: var(--warn); }
+  .note.warn .tag { color: var(--warn); }
+  .note .tag {
+    font-family: var(--f-data);
+    font-size: .64rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ledger);
+  }
+
+  /* ── Flow diagram ─────────────────────────────────────── */
+  .flow {
+    font-family: var(--f-data);
+    font-size: .78rem;
+    line-height: 1.7;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.1rem 1.2rem;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--ink-soft);
+  }
+
+  .cost-total td { border-top: 1.5px solid var(--rule); font-weight: 650; }
+  .disclaimer { font-size: .86rem; color: var(--ink-faint); border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .sources { font-size: .88rem; }
+  .sources li { color: var(--ink-soft); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a { transition: color .15s ease; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="eyebrow">Plan de implementación · 29 julio 2026</div>
+    <h1>Control de asistencia digital</h1>
+    <p class="standfirst">Reemplazar el registro en papel por un sistema propio que cumpla el D.S.&nbsp;004-2006-TR, construido sobre herramientas gratuitas de Google. Para una empresa de hasta 10 trabajadores, con personal en local y en campo.</p>
+  </header>
+
+  <dl class="ficha">
+    <div><dt>Costo de software</dt><dd>S/ 0<small>Herramientas gratuitas</small></dd></div>
+    <div><dt>Costo de equipos</dt><dd>S/ 0<small>Celular propio</small></dd></div>
+    <div><dt>Sistema andando</dt><dd>1 día<small>Construcción guiada</small></dd></div>
+    <div><dt>Sin papel</dt><dd>3–4 sem.<small>Incluye piloto</small></dd></div>
+  </dl>
+
+  <section>
+    <h2>Qué vas a tener</h2>
+    <p>Una aplicación web propia donde cada trabajador marca entrada y salida desde su celular. Los datos caen en una hoja de Google que funciona como base de datos, y tú ves reportes, exportas a Excel y recibes un resumen diario por correo.</p>
+    <div class="note">
+      <span class="tag">No necesitas programar</span>
+      <span>Yo escribo todo el código; tú copias, pegas y das clic siguiendo instrucciones. Cada paso indica qué debes ver en pantalla si salió bien.</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lo que exige la ley</h2>
+    <p>El <strong>D.S. 004-2006-TR</strong> regula el registro de asistencia en el régimen laboral privado. Cumplirlo es lo que separa un sistema útil de uno que genera multa en una inspección de SUNAFIL.</p>
+
+    <h3>Datos mínimos obligatorios (art. 2)</h3>
+    <ol>
+      <li>Nombre o razón social del empleador</li>
+      <li><strong>RUC</strong> del empleador</li>
+      <li>Nombre y <strong>número de documento de identidad</strong> de cada trabajador</li>
+      <li>Fecha, <strong>hora y minutos</strong> de ingreso y salida</li>
+      <li>Horas y minutos de permanencia <strong>fuera de la jornada</strong> (sobretiempo)</li>
+    </ol>
+
+    <div class="note warn">
+      <span class="tag">Atención</span>
+      <span>El sistema del video <strong>no registra RUC ni DNI, y no calcula sobretiempo</strong>. Tal cual, no cumple la ley. Está corregido en este diseño.</span>
+    </div>
+
+    <h3>Otras obligaciones</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Obligación</th><th>Qué significa en la práctica</th></tr></thead>
+        <tbody>
+          <tr><td>Registro permanente</td><td>No se puede dejar de registrar ningún día laborado</td></tr>
+          <tr><td>Soporte digital</td><td>Permitido expresamente — no exige biométrico ni tarjetas</td></tr>
+          <tr><td>Protegido contra adulteración</td><td>Nadie debe poder editar marcajes pasados sin dejar rastro</td></tr>
+          <tr><td>Conservar 5 años</td><td>Desde su generación (art. 6, mod. por D.S. 011-2006-TR)</td></tr>
+          <tr><td>Disponible a pedido</td><td>Del trabajador, del sindicato y de la autoridad</td></tr>
+          <tr><td>Exhibir en lugar visible</td><td>Horario vigente, refrigerio y tiempos de tolerancia</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Quiénes no marcan (art. 3)</h3>
+    <p>Están exceptuados el personal de <strong>dirección</strong>, quienes <strong>no están sujetos a fiscalización inmediata</strong> y quienes prestan <strong>servicios intermitentes</strong> durante el día. Define por escrito quién entra en estas categorías antes de arrancar.</p>
+
+    <h3>Protección de datos personales</h3>
+    <p>La ubicación GPS <strong>es un dato personal</strong>. Desde el 30 de marzo de 2025 rige el nuevo reglamento de la Ley 29733 (<strong>D.S. 016-2024-JUS</strong>), que convirtió en <strong>infracción grave</strong> no informar al trabajador sobre el tratamiento de sus datos. Por eso: capturar ubicación solo en el instante del marcaje —nunca seguimiento continuo—, informar por escrito y recoger consentimiento firmado. Te entrego ambos modelos.</p>
+  </section>
+
+  <section>
+    <h2>Decisiones para tu caso</h2>
+    <p>Con <strong>1 a 10 trabajadores</strong>, personal <strong>mixto</strong>, todos con <strong>smartphone propio</strong> y <strong>Gmail gratuito</strong>, el escenario es favorable. Tres decisiones lo aprovechan.</p>
+
+    <h3>El Gmail gratuito alcanza — cambiando una cosa</h3>
+    <p>Apps Script permite 100 correos diarios en cuenta gratuita.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Enfoque</th><th class="num">Correos/día</th><th>Veredicto</th></tr></thead>
+        <tbody>
+          <tr><td>Notificar cada marcaje</td><td class="num">40</td><td>Satura el buzón, sin margen</td></tr>
+          <tr><td>Resumen diario + alertas</td><td class="num">1–3</td><td>Recomendado</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Un correo cada mañana con el consolidado del día anterior, más alertas inmediatas <strong>solo</strong> por excepción: tardanza, falta o marcaje fuera de zona. El correo vuelve a ser señal en vez de ruido.</p>
+
+    <h3>Sin contraseñas: entrada con su cuenta de Google</h3>
+    <p>El video guarda las contraseñas <strong>en texto plano</strong> dentro de la hoja: cualquiera que abra el archivo las ve todas. Como tus trabajadores ya tienen Gmail en el celular, que entren con su propia cuenta. Nadie puede marcar por otro sin entregar su cuenta completa, no hay contraseñas que olvidar ni robar, y dar de baja a alguien es quitarlo de una lista.</p>
+
+    <h3>Personal mixto: dos reglas</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Grupo</th><th>Cómo marca</th><th>Qué se valida</th></tr></thead>
+        <tbody>
+          <tr><td>Local</td><td>Desde su celular al llegar</td><td>Dentro del radio del local (ej. 150 m); fuera de radio queda para tu revisión</td></tr>
+          <tr><td>Campo</td><td>Desde donde esté</td><td>Se guarda y muestra en el mapa, sin bloquear</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>El GPS: qué esperar de verdad</h3>
+    <p>Conviene ser honesto sobre esta herramienta. <strong>Es falsificable</strong> —existen apps de ubicación simulada fáciles de instalar—, así que sirve como registro de buena fe, no como prueba judicial. <strong>La precisión varía</strong>: en interiores puede errar 50 metros o más, por lo que guardaremos también el margen de error y marcaremos los registros dudosos en vez de rechazarlos. Y <strong>en laptops no hay GPS</strong>: la ubicación se estima por WiFi e IP y puede fallar por kilómetros. El valor real está en el conjunto —hora exacta, ubicación aproximada, registro inalterable—, no en la coordenada aislada.</p>
+  </section>
+
+  <section>
+    <h2>Cómo funciona</h2>
+    <div class="flow">  Celular del trabajador
+          │  marca entrada / salida
+          ▼
+  Aplicación web  ──────►  Hoja de Google
+  (Apps Script)                 │
+          │                     ├── Marcajes (nunca se edita)
+          │                     ├── Trabajadores
+          │                     ├── Configuración
+          ▼                     └── Bitácora de cambios
+  Resumen diario al dueño</div>
+    <p>Tres piezas, todas gratuitas: la <strong>hoja de Google</strong> donde vive todo, <strong>Apps Script</strong> —el programa que corre dentro de esa hoja, alojado por Google, sin servidor que pagar— y la <strong>app web</strong>, un enlace que se abre en el navegador del celular.</p>
+  </section>
+
+  <section>
+    <h2>Los seis arreglos sobre el video</h2>
+    <p>El tutorial sirve como punto de partida, pero tiene fallas que en una empresa real se pagan caro.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="num">#</th><th>Problema</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Comparte la hoja como «cualquiera con el enlace → Editor»: quien consiga la URL altera toda la base</td><td>La hoja queda privada; la app escribe con permisos del dueño</td></tr>
+          <tr><td class="num">2</td><td>Contraseñas en texto plano</td><td>Ingreso con cuenta de Google</td></tr>
+          <tr><td class="num">3</td><td>No registra RUC ni DNI (art. 2)</td><td>Ambos campos, obligatorios por diseño</td></tr>
+          <tr><td class="num">4</td><td>No calcula sobretiempo (art. 2)</td><td>Cálculo automático según jornada pactada</td></tr>
+          <tr><td class="num">5</td><td>Los marcajes se editan sin dejar rastro</td><td>Hoja de solo-agregar + bitácora de correcciones</td></tr>
+          <tr><td class="num">6</td><td>Sin respaldos ni retención</td><td>Copia semanal + archivo anual para los 5 años</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Plan por fases</h2>
+    <div class="phases">
+
+      <article class="phase">
+        <div class="n">F0</div>
+        <div class="body">
+          <h3>Preparación</h3>
+          <div class="when">Tú · 2–3 horas</div>
+          <p>Nada de esto es técnico, pero sin esto el sistema no sirve.</p>
+          <ul class="check">
+            <li>Reunir <strong>RUC</strong> y razón social exacta</li>
+            <li>Lista de trabajadores: nombre, <strong>DNI</strong>, cargo, área, correo Gmail</li>
+            <li>Definir quién está exceptuado de marcar (art. 3)</li>
+            <li>Definir horario, refrigerio y tolerancia (ej. 10 min)</li>
+            <li>Dirección exacta del local, para el radio de validación</li>
+            <li>Decidir quién recibe el resumen diario</li>
+            <li>Crear una <strong>cuenta Gmail de la empresa</strong></li>
+          </ul>
+          <div class="note warn">
+            <span class="tag">Importante</span>
+            <span>La cuenta que crea el sistema es dueña de todo. Si esa persona se va de la empresa, el registro se va con ella. Debe ser institucional, no personal.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="phase">
+        <div class="n">F1</div>
+        <div class="body">
+          <h3>Construcción</h3>
+          <div class="when">Tú y yo · 1 día</div>
+          <ul class="check">
+            <li>Crear la hoja con su estructura</li>
+            <li>Instalar el código (yo lo escribo, tú pegas)</li>
+            <li>Configurar empresa, horarios y ubicación del local</li>
+            <li>Cargar los trabajadores</li>
+            <li>Publicar la app y obtener el enlace</li>
+            <li>Probar tú mismo: marcar, ver el registro, exportar</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="phase">
+        <div class="n">F2</div>
+        <div class="body">
+          <h3>Piloto</h3>
+          <div class="when">1 semana</div>
+          <p>Aquí es donde se descubren los problemas reales.</p>
+          <ul class="check">
+            <li>Elegir 2 o 3 personas: una de local, una de campo</li>
+            <li><strong>Mantener el papel en paralelo</strong> — es la red de seguridad</li>
+            <li>Cada día, comparar papel contra sistema y anotar diferencias</li>
+            <li>Recoger quejas: ¿el celular viejo lo carga? ¿hay señal?</li>
+            <li>Ajustar el radio de validación con datos reales</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="phase">
+        <div class="n">F3</div>
+        <div class="body">
+          <h3>Despliegue</h3>
+          <div class="when">1 semana</div>
+          <ul class="check">
+            <li>Entregar el aviso de privacidad y recoger el <strong>consentimiento firmado</strong></li>
+            <li>Capacitación de 15 minutos con todo el personal</li>
+            <li>Guía de una página, impresa y pegada en el local</li>
+            <li><strong>Exhibir horario, refrigerio y tolerancia</strong> en lugar visible</li>
+            <li>Fijar y comunicar la fecha de corte del papel</li>
+            <li>Primera semana completa en digital, con papel de respaldo</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="phase">
+        <div class="n">F4</div>
+        <div class="body">
+          <h3>Operación</h3>
+          <div class="when">Permanente</div>
+          <ul class="check">
+            <li>Revisar el resumen diario</li>
+            <li>Cierre mensual: exportar a PDF y guardar</li>
+            <li>Verificar el respaldo semanal</li>
+            <li>Archivo anual, conservando 5 años</li>
+            <li>Guardar el papel viejo — también corre su plazo de 5 años</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Riesgos</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Riesgo</th><th>Probabilidad</th><th>Plan</th></tr></thead>
+        <tbody>
+          <tr><td>Sin batería o sin señal</td><td>Alta</td><td>Registro manual del supervisor, con motivo obligatorio y rastro en bitácora</td></tr>
+          <tr><td>Falsificación de ubicación</td><td>Media</td><td>Guardar precisión y revisar patrones. Ninguna solución de este tipo lo evita del todo</td></tr>
+          <tr><td>Pérdida de la cuenta Google</td><td>Baja / impacto alto</td><td>Cuenta institucional + respaldo semanal fuera de Drive</td></tr>
+          <tr><td>Rechazo del personal</td><td>Alta</td><td>Explicar antes que imponer: no es vigilancia, es reemplazar el cuaderno</td></tr>
+          <tr><td>Cambios en Google</td><td>Baja</td><td>Exportaciones periódicas: tus datos siempre salen en Excel</td></tr>
+          <tr><td>Crecer más allá de 20 empleados</td><td>Media</td><td>Sheets queda corto; el diseño contempla la migración</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Costos</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Concepto</th><th class="num">Costo</th></tr></thead>
+        <tbody>
+          <tr><td>Google Sheets + Apps Script</td><td class="num">S/ 0</td></tr>
+          <tr><td>Cuenta Gmail de empresa</td><td class="num">S/ 0</td></tr>
+          <tr><td>Equipos (celular propio)</td><td class="num">S/ 0</td></tr>
+          <tr class="cost-total"><td>Total para arrancar</td><td class="num">S/ 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Opcional, más adelante</th><th class="num">Referencial</th><th>Cuándo</th></tr></thead>
+        <tbody>
+          <tr><td>Google Workspace</td><td class="num">US$ 7 /usuario/mes</td><td>Más de 20 empleados o dominio propio</td></tr>
+          <tr><td>Tablet fija en el local</td><td class="num">S/ 400–800</td><td>Si aparece personal sin smartphone</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Punto que suele pasarse por alto</span>
+      <span>Si exiges marcar desde el equipo personal, evalúa con tu contador o abogado laboral si corresponde alguna asignación por el uso de datos móviles.</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Para empezar, mándame</h2>
+    <ol>
+      <li>Razón social y <strong>RUC</strong></li>
+      <li>Lista de trabajadores: nombre, <strong>DNI</strong>, cargo, área, correo Gmail</li>
+      <li>Horario: entrada, salida, refrigerio, tolerancia</li>
+      <li>Dirección del local y quiénes son de campo</li>
+      <li>Correo de la cuenta institucional que creaste</li>
+      <li>Quién recibe el resumen diario</li>
+    </ol>
+    <p>Con eso genero el código ya configurado con tus datos, y solo tendrás que copiar y pegar siguiendo las instrucciones.</p>
+  </section>
+
+  <section class="sources">
+    <h2>Fuentes</h2>
+    <ul>
+      <li><a href="https://lpderecho.pe/disposiciones-registro-control-asistencia-salida-regimen-laboral-privada-decreto-supremo-004-2006-tr/">D.S. 004-2006-TR — Registro de control de asistencia (LP Derecho)</a></li>
+      <li><a href="https://iteriastudio.com/guias/ds-004-2006-tr-registro-asistencia/">Guía de requisitos del D.S. 004-2006-TR</a></li>
+      <li><a href="https://sni.org.pe/dictan-disposiciones-sobre-el-registro-de-control-de-asistencia-y-de-salida-en-el-regimen-laboral-de-la-actividad-privada-d-s-n-004-2006-tr/">D.S. 004-2006-TR — Sociedad Nacional de Industrias</a></li>
+      <li><a href="https://lpderecho.pe/ley-proteccion-datos-personales-ley-29733-actualizada/">Ley 29733 — Protección de Datos Personales</a></li>
+      <li><a href="https://lpderecho.pe/como-aplica-ley-proteccion-datos-personales-geolocalizacion/">Aplicación de la Ley de Protección de Datos a la geolocalización</a></li>
+      <li><a href="https://www.garrigues.com/en_GB/new/data-protection-evolving-regulation-latin-america-and-their-impact-labor-relations">Reformas en protección de datos y su impacto laboral — Garrigues</a></li>
+    </ul>
+    <p class="disclaimer">Este documento resume normativa pública con fines de planificación. No es asesoría legal. Antes del despliegue, valida el aviso de privacidad y el consentimiento con un abogado laboralista.</p>
+  </section>
+
+</div>

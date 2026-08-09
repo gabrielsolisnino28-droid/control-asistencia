@@ -1,0 +1,8 @@
+{
+  "razon_social": "MI EMPRESA S.A.C.",
+  "ruc": "00000000000",
+  "pin_admin": "1234",
+  "jornada_entrada": "08:30",
+  "tolerancia_min": 10,
+  "puerto": 8080
+}

@@ -1,0 +1,19 @@
+# Datos reales — PII protegida por la Ley 29733. NUNCA subir al repo.
+**/datos/*.csv
+**/datos/config.json
+**/datos/marcajes.csv
+**/datos/bitacora.csv
+**/datos/trabajadores.csv
+**/respaldos/
+# ...pero sí conservar las plantillas de ejemplo
+!**/datos/*.example.csv
+!**/datos/*.example.json
+
+# Binario portátil de Node (descárgalo por separado, ~90 MB)
+**/node.exe
+
+# Ruido
+node_modules/
+graphify-out/
+.claude/
+*.bak-*
